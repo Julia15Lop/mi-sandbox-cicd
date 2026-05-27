@@ -97,17 +97,17 @@ helm repo update
 ---
 <a name="Deploy-awx"></a>
 ### Deploy AWX via Helm chart
-#### 4.1 Create a dedicated namespace
+#### Create a dedicated namespace
 ```powershell
 kubectl create namespace awx
 ```
-### 4.2 Install the AWX Operator
+#### Install the AWX Operator
 ```powershell
 helm install awx-operator awx-operator/awx-operator --namespace awx
 # Esperar hasta que el operador esté disponible.
 kubectl -n awx wait --for=condition=ready pod -l name=awx-operator --timeout=120s
 ```
-### 4.3 Crear un AWX custom-resourceCreate an AWX custom‑resource
+#### Crear un AWX custom-resourceCreate an AWX custom‑resource
 ```powershell
 # Save the manifest as awx.yaml
 @"
@@ -128,14 +128,14 @@ kubectl apply -f awx.yaml -n awx
 ---
 
 <a name="expose-awx"></a>
-## 5. Exponer la UI
-### 5.1 Quick test – `minikube service`
+### Exponer la UI
+#### Quick test – `minikube service`
 ```powershell
 minikube service awx-demo-service --url -n awx
 ```
 *El comando muestra la URL`http://127.0.0.1:XXXXX`. Mantener la terminal abierta - mientras el proceso esté en ejecución.*
 
-### 5.2 Persistente port‑forward (ideal para el CI/Jenkins)
+### Port‑forward Persistente (ideal para el CI/Jenkins)
 Ejecutar en background PowerShell :
 ```powershell
 Start-Job -ScriptBlock {
@@ -150,15 +150,15 @@ Get-Job | Where-Object {$_.ScriptBlock.ToString() -match 'port-forward'} | Remov
 ---
 
 <a name="admin-password"></a>
-## 6. Reset Admin Password
-### 6.1 Retrieve the auto‑generated password (if you didn’t set `admin_password`)
+### Admin Password
+####Retrieve the auto‑generated password (if you didn’t set `admin_password`)
 ```powershell
 kubectl get secret awx-demo-admin-password -n awx -o jsonpath='{.data.password}' |
   ForEach-Object { [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($_)) }
 ```
 El comando indica la primera password.  
 **Default username:** `admin`
-### 6.2 Reset password (e.g., to `password123`)
+#### Reset password (e.g., to `password123`)
 ```powershell
 kubectl exec -n awx deployment/awx-demo-task -c awx-demo-task -- 
   awx-manage update_password --username=admin --password="password123"
@@ -170,10 +170,11 @@ kubectl delete secret awx-demo-admin-password -n awx
 ---
 
 <a name="Verificar"></a>
-## 7. Verficar el Deployment
+### Verficar el Deployment
 ```powershell
 # Pods
 kubectl get pods -n awx
+```
 
 Abrir la UI:
 - **URL:** `http://localhost:8080` (or the URL by `minikube service`)
@@ -182,7 +183,7 @@ Te abrirá la UI de AWX.
 ---
 
 <a name="cleanup"></a>
-## 9. Cleanup (eliminar todo )
+### Cleanup (eliminar todo )
 ```powershell
 # Borrado del AWX custom resource
 kubectl delete -f awx.yaml -n awx
@@ -202,6 +203,7 @@ minikube stop
 ```
 ---
 
+## 2. Jenkins - Docker
 
 1. Abre una terminal en la carpeta del proyecto.
 2. Ejecuta:
@@ -216,7 +218,7 @@ docker compose up --build -d
    - HTTP: `http://localhost:3000`
 5. En Docker Desktop (en Windows) podrás encontrar el estado de los dos contenedores desplegados.
 
-## Pipeline de Jenkins
+### Pipeline de Jenkins
 
 El `Jenkinsfile` está configurado para:
 
