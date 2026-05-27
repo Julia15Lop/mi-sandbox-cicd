@@ -1,0 +1,32 @@
+version: '3.8'
+
+networks:
+  red-corporativa:
+    driver: bridge
+
+services:
+  # Componente: Jenkins - Servidor CI
+  jenkins:
+    build: ./jenkins
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_data:/var/jenkins_home # Corregido a /var/jenkins_home que es la ruta oficial
+    networks:
+      - red-corporativa
+
+  # Componente: Maquina Virtual - Servidor Convencional Target
+  srv-webapp-dev:
+    image: ubuntu:22.04
+    container_name: srv-webapp-dev
+    ports:
+      - "2222:22"
+      - "3000:80"
+    networks:
+      - red-corporativa
+    command: bash -c "apt-get update && apt-get install -y openssh-server nginx python3 curl && mkdir -p /var/run/sshd && echo 'root:rootpassword' | chpasswd && sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config && service ssh start && nginx -g 'daemon off;'"
+
+volumes:
+  jenkins_data:
