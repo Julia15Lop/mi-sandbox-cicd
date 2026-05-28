@@ -1,0 +1,47 @@
+pipeline {
+    agent any
+    
+    parameters {
+        string(name:'APLICATION', defaultValue: 'mi-microservicio', description:'Nombre de la app')
+        choice(name: 'ENTORNO', choices: ['dev','pre','prod'], description: 'Entorno de despliegue')
+        string(name: 'VERSION', defaultValue: 'v1.0.0', description: 'Versión del artefacto a utilizar')
+    }
+    
+    environment {
+        // Credenciales y URLs
+        //AWX_TOKEN   = credentials('token-awx-api') // ID de la credencial Secret Text en Jenkins
+        //AWX_URL     = 'http://192.168.49.2:31944/api/v2/job_templates/9/launch/' // URL de tu AWX en Minikube
+        TEMPLATE_ID = '1' // ID de tu Job Template en AWX
+    }
+    
+    stages {
+        stage('Desplegar con AWX') {
+            steps {
+                script {
+                    echo "Invocando Job Template de AWX"
+                    
+                    ansibleTower(
+                        // Debe coincidir con el nombre configurado en "Configure System -> Ansible Tower"
+                        towerServer: 'awx-server', 
+                        
+                        // Nombre exacto o ID numérico de la plantilla en AWX
+                        jobTemplate: '9', 
+                        
+                        // Inyección de variables mapeadas desde el JSON en formato YAML
+                        extraVars: """
+                            app_name: "${env.APLICATION}"
+                            env_target: "${env.ENTORNO}"
+                            app_version: "${env.VERSION}"
+                        """,
+                        
+                        importTowerLogs: true,            // Trae los logs del Playbook a la consola de Jenkins
+                        throwExceptionOnFailure: true // Falla el pipeline de Jenkins si falla AWX
+                    )
+                }
+            }
+        }
+        
+    }
+    
+    
+}
